@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Amazon Product Image Resizer & Aspect Ratio Fixer | Etsy Seller Tool</title>
+    <meta name="description" content="Free pure-frontend tool for Etsy sellers: resize Amazon product images, fix aspect ratios, preview & download. No upload, no server.">
+    <meta name="keywords" content="amazon product image resizer, csv cleaner online, etsy seo checker, json to csv converter, shopify seo meta tags, etsy sellers, csv/json tools, developer tools, amazon product image resizer & aspect ratio fixer (pure frontend)">
+    <meta name="author" content="SellerToolkit">
+    <meta property="og:title" content="Amazon Product Image Resizer & Aspect Ratio Fixer">
+    <meta property="og:description" content="Fix aspect ratio & resize product images for Amazon/Etsy – 100% browser based.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+            padding: 1rem;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 1.2rem 0.5rem 0.8rem;
+        }
+        header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #0f172a, #1e3a5f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        header p {
+            color: #475569;
+            max-width: 600px;
+            margin: 0.3rem auto 0.5rem;
+            font-size: 1rem;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+            margin: 1.2rem 0;
+        }
+        .tool-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+        @media (min-width: 640px) {
+            .tool-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .tool-grid .upload-area {
+                flex: 1 1 280px;
+            }
+            .tool-grid .controls-area {
+                flex: 2 1 360px;
+            }
+        }
+        .upload-area {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: border 0.2s, background 0.2s;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .upload-area.drag-over {
+            border-color: #2563eb;
+            background: #eef2ff;
+        }
+        .upload-icon {
+            font-size: 2.8rem;
+            opacity: 0.6;
+            margin-bottom: 0.5rem;
+        }
+        .upload-btn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 0.5rem 0;
+        }
+        .upload-btn:hover {
+            background: #0f172a;
+        }
+        .file-name {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+        .controls-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .param-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem 1.2rem;
+        }
+        .param-row label {
+            font-weight: 500;
+            min-width: 90px;
+            color: #1e293b;
+        }
+        .param-row input[type="number"] {
+            width: 100px;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            background: white;
+        }
+        .param-row select {
+            padding: 0.5rem 1.2rem 0.5rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            background: white;
+            font-size: 0.95rem;
+        }
+        .aspect-preset {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.8rem;
+        }
+        .aspect-preset button {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .aspect-preset button.active {
+            background: #1e293b;
+            color: white;
+            border-color: #1e293b;
+        }
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        .btn-primary {
+            background: #2563eb;
+            border: none;
+            color: white;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 8px rgba(37,99,235,0.15);
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #94a3b8;
+            color: #1e293b;
+            padding: 0.6rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+        .preview-area {
+            margin-top: 1.8rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .preview-box {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            text-align: center;
+            flex: 1 1 200px;
+            max-width: 320px;
+        }
+        .preview-box h4 {
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 0.8rem;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            object-fit: contain;
+        }
+        .image-meta {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.3rem;
+        }
+        .download-section {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        .placeholder-ad {
+            background: #f1f5f9;
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            margin: 1.8rem 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem 1.5rem;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+        .placeholder-ad .ad-badge {
+            background: #cbd5e1;
+            border-radius: 30px;
+            padding: 0.2rem 0.9rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #0f172a;
+        }
+        .placeholder-ad a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .affiliate-resources {
+            background: #ffffffd6;
+            backdrop-filter: blur(2px);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin: 1.2rem 0;
+            border: 1px solid #e9edf2;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .affiliate-resources h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+        .affiliate-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.5rem;
+        }
+        .affiliate-links a {
+            color: #1e293b;
+            text-decoration: none;
+            border-bottom: 1px dashed #94a3b8;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .privacy-note {
+            background: #eef2ff;
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 0.8rem;
+            color: #1e293b;
+            border: 1px solid #c7d2fe;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.8rem;
+            padding: 1.5rem 0 0.5rem;
+        }
+        .inline-message {
+            color: #b91c1c;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📦 Image Resizer & Aspect Ratio Fixer</h1>
+        <p>For Amazon & Etsy product images – resize, crop, fix ratio. 100% in-browser.</p>
+    </header>
+
+    <!-- main tool -->
+    <div class="tool-card">
+        <div class="tool-grid">
+            <div class="upload-area" id="dropZone">
+                <div class="upload-icon">🖼️</div>
+                <button class="upload-btn" id="fileInputTrigger">Choose image</button>
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                <div class="file-name" id="fileName">No file selected</div>
+                <div style="font-size:0.8rem; color:#64748b; margin-top:0.3rem;">or drag & drop</div>
+            </div>
+            <div class="controls-area">
+                <div class="param-row">
+                    <label>Width (px)</label>
+                    <input type="number" id="widthInput" value="1000" min="10" max="5000">
+                    <label>Height (px)</label>
+                    <input type="number" id="heightInput" value="1000" min="10" max="5000">
+                </div>
+                <div class="param-row">
+                    <label>Fit mode</label>
+                    <select id="fitMode">
+                        <option value="contain">Contain (keep ratio)</option>
+                        <option value="cover">Cover (crop)</option>
+                        <option value="fill">Stretch (fill)</option>
+                    </select>
+                </div>
+                <div class="param-row">
+                    <label style="min-width:70px;">Presets</label>
+                    <div class="aspect-preset" id="presetContainer">
+                        <button data-w="1000" data-h="1000">1:1 square</button>
+                        <button data-w="1600" data-h="900">16:9</button>
+                        <button data-w="800" data-h="1200">2:3 portrait</button>
+                        <button data-w="1200" data-h="800">3:2 landscape</button>
+                        <button data-w="500" data-h="500">500×500</button>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn-primary" id="processBtn">⚡ Resize & Fix</button>
+                    <button class="btn-secondary" id="resetBtn">↺ Reset</button>
+                </div>
+                <div id="errorMessage" class="inline-message"></div>
+            </div>
+        </div>
+
+        <!-- preview + download -->
+        <div class="preview-area" id="previewArea" hidden>
+            <div class="preview-container">
+                <div class="preview-box">
+                    <h4>📷 Original</h4>
+                    <img id="originalPreview" src="" alt="original preview">
+                    <div class="image-meta" id="originalMeta"></div>
+                </div>
+                <div class="preview-box">
+                    <h4>✨ Processed</h4>
+                    <img id="processedPreview" src="" alt="processed preview">
+                    <div class="image-meta" id="processedMeta"></div>
+                </div>
+            </div>
+            <div class="download-section">
+                <button class="btn-primary" id="downloadBtn">⬇ Download Processed Image</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- visible ad placeholder -->
+    <div class="placeholder-ad">
+        <span class="ad-badge">Ad</span>
+        <span>📊 <strong>CSV Cleaner Online</strong> – clean & format product data →</span>
+        <a href="#" onclick="reportEvent('ad_click',{ad:'csv_cleaner'}); return false;">Try free tool</a>
+        <span style="opacity:0.6;">|</span>
+        <span>🔍 <strong>Etsy SEO Checker</strong> – optimize your listings</span>
+        <a href="#" onclick="reportEvent('ad_click',{ad:'etsy_seo'}); return false;">Check now</a>
+    </div>
+
+    <!-- affiliate / resource section -->
+    <div class="affiliate-resources">
+        <h3>🔗 Seller Resources</h3>
+        <div class="affiliate-links">
+            <a href="#" onclick="reportEvent('affiliate',{resource:'json2csv'}); return false;">JSON to CSV converter</a>
+            <a href="#" onclick="reportEvent('affiliate',{resource:'shopify_meta'}); return false;">Shopify SEO meta tags</a>
+            <a href="#" onclick="reportEvent('affiliate',{resource:'csv_tools'}); return false;">CSV/JSON tools</a>
+        </div>
+    </div>
+
+    <!-- privacy note -->
+    <div class="privacy-note">
+        🔒 <strong>Privacy note:</strong> Events may be counted anonymously for product improvement. No images are uploaded or stored. 
+        We do not collect credentials or personal data.
+    </div>
+    <footer>
+        <span>Amazon Product Image Resizer & Aspect Ratio Fixer • pure frontend • v1.0</span>
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // ---------- metrics (privacy safe) ----------
+        window.reportEvent = function(name, payload = {}) {
+            const endpoint = window.ORGANISM_METRICS_ENDPOINT;
+            if (!endpoint || typeof endpoint !== 'string') return;
+            try {
+                const body = JSON.stringify({ event: name, payload, timestamp: Date.now() });
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(endpoint, body);
+                } else {
+                    fetch(endpoint, { method: 'POST', body, keepalive: true, mode: 'no-cors' });
+                }
+            } catch (e) {
+                // silently fail
+            }
+        };
+        // optional: set endpoint for testing (no real endpoint)
+        // window.ORGANISM_METRICS_ENDPOINT = 'https://example.com/metrics';
+
+        // ---------- DOM refs ----------
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInputTrigger = document.getElementById('fileInputTrigger');
+        const fileName = document.getElementById('fileName');
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const fitMode = document.getElementById('fitMode');
+        const presetContainer = document.getElementById('presetContainer');
+        const processBtn = document.getElementById('processBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const previewArea = document.getElementById('previewArea');
+        const originalPreview = document.getElementById('originalPreview');
+        const processedPreview = document.getElementById('processedPreview');
+        const originalMeta = document.getElementById('originalMeta');
+        const processedMeta = document.getElementById('processedMeta');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let currentFile = null;
+        let originalImageData = null; // store original data URL
+        let processedImageData = null; // store processed data URL for download
+
+        // ---------- helpers ----------
+        function showError(msg) {
+            errorMessage.textContent = msg;
+        }
+        function clearError() {
+            errorMessage.textContent = '';
+        }
+
+        // update file name
+        function updateFileName(name) {
+            fileName.textContent = name || 'No file selected';
+        }
+
+        // load image from file -> dataURL
+        function loadImageFile(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('Please select a valid image file (PNG, JPEG, WebP, GIF).'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const img = new Image();
+                    img.onload = () => resolve({ img, dataUrl });
+                    img.onerror = () => reject(new Error('Failed to decode image.'));
+                    img.src = dataUrl;
+                };
+                reader.onerror = () => reject(new Error('File read error.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // process image (resize + aspect fix)
+        function processImage(img, targetW, targetH, mode) {
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+
+            let drawW, drawH, offsetX = 0, offsetY = 0;
+
+            if (mode === 'fill') {
+                drawW = targetW;
+                drawH = targetH;
+            } else if (mode === 'cover') {
+                const scale = Math.max(targetW / srcW, targetH / srcH);
+                drawW = srcW * scale;
+                drawH = srcH * scale;
+                offsetX = (targetW - drawW) / 2;
+                offsetY = (targetH - drawH) / 2;
+            } else { // contain (default)
+                const scale = Math.min(targetW / srcW, targetH / srcH);
+                drawW = srcW * scale;
+                drawH = srcH * scale;
+                offsetX = (targetW - drawW) / 2;
+                offsetY = (targetH - drawH) / 2;
+            }
+
+            ctx.clearRect(0, 0, targetW, targetH);
+            // fill background with white (for contain)
+            if (mode === 'contain' || mode === 'cover') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, targetW, targetH);
+            }
+            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            return canvas.toDataURL('image/png');
+        }
+
+        // update previews
+        function updatePreviews(originalUrl, processedUrl, origW, origH, procW, procH) {
+            originalPreview.src = originalUrl;
+            processedPreview.src = processedUrl;
+            originalMeta.textContent = `${origW} × ${origH} px`;
+            processedMeta.textContent = `${procW} × ${procH} px`;
+            previewArea.hidden = false;
+        }
+
+        // main processing pipeline
+        async function runProcessing(file, targetW, targetH, mode) {
+            clearError();
+            if (!file) {
+                showError('Please select an image first.');
+                return false;
+            }
+            let loadResult;
+            try {
+                loadResult = await loadImageFile(file);
+            } catch (err) {
+                showError(err.message);
+                return false;
+            }
+            const { img, dataUrl } = loadResult;
+            originalImageData = dataUrl;
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+
+            // clamp dimensions
+            const w = Math.min(Math.max(targetW, 10), 5000);
+            const h = Math.min(Math.max(targetH, 10), 5000);
+            widthInput.value = w;
+            heightInput.value = h;
+
+            const processedDataUrl = processImage(img, w, h, mode);
+            processedImageData = processedDataUrl;
+            updatePreviews(dataUrl, processedDataUrl, origW, origH, w, h);
+            reportEvent('image_processed', { width: w, height: h, mode: mode, originalSize: `${origW}x${origH}` });
+            return true;
+        }
+
+        // ---------- event handlers ----------
+        // file picker
+        fileInputTrigger.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                currentFile = file;
+                updateFileName(file.name);
+                // auto preview original
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        originalPreview.src = ev.target.result;
+                        originalMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+                        previewArea.hidden = false;
+                        processedPreview.src = ''; 
+                        processedMeta.textContent = '';
+                        processedImageData = null;
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                clearError();
+            } else {
+                currentFile = null;
+                updateFileName('');
+            }
+        });
+
+        // drag & drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    currentFile = file;
+                    updateFileName(file.name);
+                    fileInput.files = files; // sync
+                    // trigger change manually
+                    const changeEvent = new Event('change', { bubbles: true });
+                    fileInput.dispatchEvent(changeEvent);
+                } else {
+                    showError('Only image files are accepted.');
+                }
+            }
+        });
+
+        // preset buttons
+        presetContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const w = btn.dataset.w;
+            const h = btn.dataset.h;
+            if (w && h) {
+                widthInput.value = w;
+                heightInput.value = h;
+                // optional visual active (just for feedback)
+                presetContainer.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                reportEvent('preset_click', { width: w, height: h });
+            }
+        });
+
+        // process button
+        processBtn.addEventListener('click', async () => {
+            if (!currentFile) {
+                showError('Please select an image first.');
+                return;
+            }
+            const w = parseInt(widthInput.value, 10);
+            const h = parseInt(heightInput.value, 10);
+            if (isNaN(w) || isNaN(h) || w < 10 || h < 10 || w > 5000 || h > 5000) {
+                showError('Width & Height must be between 10 and 5000 px.');
+                return;
+            }
+            const mode = fitMode.value;
+            await runProcessing(currentFile, w, h, mode);
+        });
+
+        // reset button
+        resetBtn.addEventListener('click', () => {
+            currentFile = null;
+            fileInput.value = '';
+            updateFileName('');
+            previewArea.hidden = true;
+            originalPreview.src = '';
+            processedPreview.src = '';
+            originalMeta.textContent = '';
+            processedMeta.textContent = '';
+            processedImageData = null;
+            originalImageData = null;
+            clearError();
+            widthInput.value = 1000;
+            heightInput.value = 1000;
+            fitMode.value = 'contain';
+            presetContainer.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            reportEvent('reset_tool', {});
+        });
+
+        // download processed image
+        downloadBtn.addEventListener('click', () => {
+            if (!processedImageData) {
+                showError('No processed image to download. Process an image first.');
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = `resized_${widthInput.value}x${heightInput.value}.png`;
+            link.href = processedImageData;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            reportEvent('download', { width: widthInput.value, height: heightInput.value });
+        });
+
+        // auto-process on file select? we show original only; user clicks process.
+        // but we also show original preview on file select (already done in change event)
+
+        // initial state: hide preview
+        previewArea.hidden = true;
+
+        // extra: if user changes file after preview, reset processed
+        fileInput.addEventListener('change', function() {
+            processedImageData = null;
+            processedPreview.src = '';
+            processedMeta.textContent = '';
+        });
+
+        console.log('Amazon Product Image Resizer ready.');
+        reportEvent('page_load', { tool: 'image_resizer' });
+    })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
